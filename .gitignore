@@ -38,11 +38,13 @@ yarn-error.log*
 frontend/vite*.log
 
 # ─────────────────────────────────────────────
-# ML: models aur raw data bade hain — regenerate karein
+# ML: trained models + prepared data ARE pushed (a new device runs without training).
+# Raw downloads (~880 MB) stay local.
 # ─────────────────────────────────────────────
 ml/models/pkl/
-ml/models/*.joblib
-ml/data/real/
+# raw downloads stay local (~880 MB). Prepared CSVs (2.6 MB) ARE pushed:
+# a new device needs them to retrain models.
+ml/data/real/raw/
 ml/reports/_logs/
 
 # ─────────────────────────────────────────────

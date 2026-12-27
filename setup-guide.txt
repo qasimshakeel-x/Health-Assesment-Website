@@ -46,13 +46,14 @@ run.bat khud ye sab karta hai (pehli baar 10-15 min):
    - npm install (frontend packages)
    - Local PostgreSQL start karta hai (Docker ki zaroorat NAHI)
    - Database + admin/manager account banata hai
-   - ML models train karta hai
+   - ML models repo se aa jate hain (train nahi hoti, waqt bachta hai)
    - Backend aur frontend start karta hai
    - Browser khud khul jata hai
 
 Doosri baar sirf:  run.bat
 Band karne ke liye: run.bat stop
 Status dekhne ke liye: run.bat status
+Models dobara train karne ke liye: run.bat retrain
 
 STEP 5 — Login
    Website : http://localhost:3000
