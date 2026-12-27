@@ -1,0 +1,109 @@
+AI Longevity Platform — Setup Guide (Windows)
+Repo: https://github.com/qasimshakeel-x/Health-Assesment-Website
+
+STEP 0 — Install (one time)
+1. Git for Windows      : https://git-scm.com/download/win
+2. Python 3.12          : https://www.python.org/downloads/
+   Install ke waqt "Add python.exe to PATH" tick karein.
+3. Node.js LTS          : https://nodejs.org/
+   (npm Node ke sath aa jata hai)
+4. VS Code              : https://code.visualstudio.com/
+
+Check karein (Command Prompt ya PowerShell):
+   git --version
+   python --version
+   node --version
+   npm --version
+
+STEP 1 — Naya folder banayein
+Command Prompt kholein aur likhein:
+   mkdir C:\Projects
+   cd C:\Projects
+(Ya jahan chahein, jaise D:\Work)
+
+STEP 2 — Repo clone karein (CLI)
+   cd C:\Projects
+   git clone https://github.com/qasimshakeel-x/Health-Assesment-Website.git
+   cd Health-Assesment-Website
+
+STEP 3 — VS Code mein kholein
+   code .
+(code command na chale to VS Code kholein -> File -> Open Folder -> Health-Assesment-Website)
+
+VS Code mein Extensions (Ctrl+Shift+X) se ye install karein:
+   - Python (Microsoft)
+   - ESLint
+   - Prettier (optional)
+
+STEP 4 — App chalayein (ek command)
+Project folder ke andar Command Prompt kholein aur likhein:
+   run.bat
+
+run.bat khud ye sab karta hai (pehli baar 10-15 min):
+   - Python virtual environment (.venv) banata hai
+   - Python packages install karta hai
+   - .env file banata hai (random JWT secret ke sath)
+   - npm install (frontend packages)
+   - Local PostgreSQL start karta hai (Docker ki zaroorat NAHI)
+   - Database + admin/manager account banata hai
+   - ML models train karta hai
+   - Backend aur frontend start karta hai
+   - Browser khud khul jata hai
+
+Doosri baar sirf:  run.bat
+Band karne ke liye: run.bat stop
+Status dekhne ke liye: run.bat status
+
+STEP 5 — Login
+   Website : http://localhost:3000
+   Backend : http://localhost:8000  (API docs: http://localhost:8000/docs)
+
+   Admin   : admin@longevity.com   / Admin@123
+   Manager : manager@longevity.com / Manager@123
+
+STEP 6 — API keys (optional, AI features ke liye)
+Keys sirf project folder ki root .env file mein rakhein:
+   C:\Projects\Health-Assesment-Website\.env
+
+Ye file git mein NAHI jati (gitignore mein hai). Keys kisi ko na dein,
+aur GitHub par kabhi push na karein.
+
+.env kholein (VS Code: Ctrl+P -> .env) aur ye lines bharein:
+
+   # AI chat ke liye (koi ek ya zyada)
+   GROQ_API_KEY=your-groq-api-key-here
+   ANTHROPIC_API_KEY=your-anthropic-api-key-here
+   OPEN-AI=sk-your-openai-key-here
+
+   # Nutrition / exercise data ke liye
+   APININJAS_KEY=your-api-ninjas-key-here
+
+Keys kahan se lein:
+   Groq            : https://console.groq.com/keys        (free, recommended)
+   Anthropic Claude: https://console.anthropic.com/
+   OpenAI          : https://platform.openai.com/api-keys  (credits chahiye)
+   API Ninjas      : https://api-ninjas.com/
+
+Note: Keys ke baghair bhi app poora chalta hai. Sirf AI chat aur
+nutrition lookup band rehte hain. Keys dalne ke baad: run.bat stop,
+phir run.bat.
+
+Jo cheezein .env mein NAHI badalni:
+   JWT_SECRET     -> run.bat khud random bana deta hai
+   DATABASE_URL   -> run.bat khud set karta hai (local Postgres)
+
+STEP 7 — Common errors
+1. "python not found"  -> Python dobara install karein, PATH tick karein.
+2. "node not found"    -> Node.js install karein, phir Command Prompt band kar ke naya kholein.
+3. Port 3000/8000 busy -> run.bat stop chalayein, phir run.bat.
+4. Postgres start na ho -> logs\postgres.log dekhein.
+5. Backend error       -> logs\backend.log dekhein.
+6. Frontend error      -> logs\frontend.log dekhein.
+
+Logs folder: Health-Assesment-Website\logs
+
+STEP 8 — Code update lena (jab repo par naya code aaye)
+   cd C:\Projects\Health-Assesment-Website
+   git pull
+   run.bat stop
+   run.bat
