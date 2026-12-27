@@ -47,6 +47,8 @@ run.bat khud ye sab karta hai (pehli baar 10-15 min):
    - Local PostgreSQL start karta hai (Docker ki zaroorat NAHI)
    - Database + admin/manager account banata hai
    - ML models repo se aa jate hain (train nahi hoti, waqt bachta hai)
+     Models: ml/models/*.joblib + ml/models/pkl/ (saath aate hain)
+     Training data: ml/data/real/*.csv
    - Backend aur frontend start karta hai
    - Browser khud khul jata hai
 
