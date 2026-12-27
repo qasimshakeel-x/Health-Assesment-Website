@@ -52,6 +52,9 @@ run.bat khud ye sab karta hai (pehli baar 10-15 min):
    - Backend aur frontend start karta hai
    - Browser khud khul jata hai
 
+run.bat har cheez pehle check karta hai. Agar venv, packages ya node_modules
+pehle se hain to install skip ho jata hai aur project seedha chalta hai.
+
 Doosri baar sirf:  run.bat
 Band karne ke liye: run.bat stop
 Status dekhne ke liye: run.bat status

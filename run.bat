@@ -62,6 +62,12 @@ if "%VENV_OK%"=="0" (
     set "VENV_NEW=1"
 )
 
+if "%VENV_NEW%"=="1" (
+    echo [OK] Python venv naya bana.
+) else (
+    echo [OK] Python venv pehle se maujood hai.
+)
+
 rem ------------------------------------------------------------
 rem  2) Python packages (ek dafa install, phir skip)
 rem ------------------------------------------------------------
@@ -87,6 +93,12 @@ if "%NEED_PKGS%"=="1" (
     )
 )
 
+if "%NEED_PKGS%"=="1" (
+    echo [OK] Python packages install ho gaye.
+) else (
+    echo [OK] Python packages pehle se installed hain - skip.
+)
+
 rem ------------------------------------------------------------
 rem  3) .env (missing ho to example se banao + random JWT secret)
 rem ------------------------------------------------------------
@@ -95,8 +107,10 @@ if not exist "%ROOT%\.env" (
         copy /y "%ROOT%\.env.example" "%ROOT%\.env" >nul
         "%PY%" -c "import pathlib,secrets;p=pathlib.Path(r'%ROOT%\.env');t=p.read_text(encoding='utf-8');p.write_text(t.replace('JWT_SECRET=change-me-in-production','JWT_SECRET='+secrets.token_urlsafe(48)),encoding='utf-8')"
         echo .env banaya gaya ^(random JWT secret ke saath^).
+        set "ENV_NEW=1"
     )
 )
+if not defined ENV_NEW echo [OK] .env pehle se maujood hai.
 
 if /i "%~1"=="stop" (
     "%PY%" "db\start_services.py" stop
@@ -123,7 +137,9 @@ if errorlevel 1 (
     exit /b 1
 )
 
-if not exist "%ROOT%\frontend\node_modules" (
+if exist "%ROOT%\frontend\node_modules" (
+    echo [OK] Node modules pehle se installed hain - skip.
+) else (
     echo Frontend dependencies install ho rahi hain...
     pushd "%ROOT%\frontend"
     call npm install
