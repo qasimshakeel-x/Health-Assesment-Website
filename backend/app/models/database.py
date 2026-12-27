@@ -1,7 +1,8 @@
 # Top-level imports
 from sqlalchemy import (
     create_engine, Column, Integer, String, Float, Boolean,
-    Text, ForeignKey, DateTime, CheckConstraint, Index, ARRAY, Computed
+    Text, ForeignKey, DateTime, CheckConstraint, Index, ARRAY, Computed,
+    UniqueConstraint, inspect, text
 )
 from sqlalchemy.dialects.postgresql import JSONB, INTEGER as PG_INTEGER
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
@@ -25,13 +26,44 @@ class User(Base):
     age = Column(Integer, nullable=True)
     gender = Column(Integer, nullable=True)  # 0=Female, 1=Male
     created_at = Column(DateTime, default=datetime.utcnow)
+    members = relationship("Member", back_populates="user", cascade="all, delete-orphan")
     profiles = relationship("UserProfile", back_populates="user", cascade="all, delete-orphan")
+
+
+class Member(Base):
+    """Ek account ke andar ek named person (family member / patient).
+
+    5 names max per account, aur 20 checkups max per account (sab names mila kar) — enforcement quotas.py mein.
+    Har checkup ka health snapshot UserProfile row mein member_id ke saath save hota hai,
+    is liye purane assessment results / SHAP / reports / chat sab safe rehte hain.
+    """
+    __tablename__ = "members"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    name = Column(String(100), nullable=False)
+    selected_diseases = Column(ARRAY(String(50)), default=list, nullable=False)
+    # Date of birth (YYYY-MM-DD) — age is se har baar current date ke hisaab se update hoti hai.
+    date_of_birth = Column(String(10), nullable=True)
+    last_checkup_at = Column(DateTime, nullable=True)
+    next_checkup_due = Column(DateTime, nullable=True)  # last checkup + 30 days (rule-based reminder)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User", back_populates="members")
+    profiles = relationship("UserProfile", back_populates="member", cascade="all, delete-orphan")
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "name", name="uq_members_user_name"),
+        Index("idx_members_user_id", "user_id"),
+    )
 
 
 class UserProfile(Base):
     __tablename__ = "user_profiles"
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    member_id = Column(Integer, ForeignKey("members.id", ondelete="CASCADE"), nullable=True, index=True)
+    # Is assessment ke liye selected diseases ka snapshot (dashboard/PDF history ke liye)
+    selected_diseases = Column(ARRAY(String(50)), default=list, nullable=False)
     name = Column(String(100), nullable=False)
     age = Column(Integer, nullable=False)
     gender = Column(Integer, nullable=False)  # 0=Female, 1=Male
@@ -52,6 +84,7 @@ class UserProfile(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     user = relationship("User", back_populates="profiles")
+    member = relationship("Member", back_populates="profiles")
     predictions = relationship("PredictionResult", back_populates="profile", cascade="all, delete-orphan")
     reports = relationship("ReportLog", back_populates="profile", cascade="all, delete-orphan")
     screening_responses = relationship("ScreeningResponse", back_populates="profile", cascade="all, delete-orphan")
@@ -200,5 +233,76 @@ def get_db():
         db.close()
 
 
+def _migrate_member_columns():
+    """Existing DB mein nayi columns add karo (create_all existing tables ko alter nahi karta)."""
+    inspector = inspect(engine)
+    tables = inspector.get_table_names()
+    if "members" in tables:
+        member_cols = {c["name"] for c in inspector.get_columns("members")}
+        if "date_of_birth" not in member_cols:
+            with engine.begin() as conn:
+                conn.execute(text(
+                    "ALTER TABLE members ADD COLUMN date_of_birth VARCHAR(10)"
+                ))
+    if "user_profiles" not in tables:
+        return
+    existing = {c["name"] for c in inspector.get_columns("user_profiles")}
+    with engine.begin() as conn:
+        if "member_id" not in existing:
+            conn.execute(text(
+                "ALTER TABLE user_profiles ADD COLUMN member_id INTEGER "
+                "REFERENCES members(id) ON DELETE CASCADE"
+            ))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_user_profiles_member_id "
+                              "ON user_profiles (member_id)"))
+        if "selected_diseases" not in existing:
+            conn.execute(text(
+                "ALTER TABLE user_profiles ADD COLUMN selected_diseases VARCHAR(50)[] "
+                "NOT NULL DEFAULT '{}'"
+            ))
+
+
+def _backfill_legacy_members():
+    """Purane assessments ko unke name ke hisaab se Member bana do (dropdown mein dikhein)."""
+    from backend.app.quotas import default_selection, normalize_name
+    from backend.app.models.database import Member
+
+    db = SessionLocal()
+    try:
+        rows = db.query(UserProfile.id, UserProfile.user_id, UserProfile.name).all()
+        if not rows:
+            return
+        # Sirf un rows ko migrate karo jin ka member_id abhi NULL hai
+        pending = db.query(UserProfile).filter(UserProfile.member_id.is_(None)).all()
+        if not pending:
+            return
+
+        members_by_key = {}
+        for m in db.query(Member).all():
+            members_by_key[(m.user_id, normalize_name(m.name))] = m
+
+        defaults = default_selection()
+        for profile in pending:
+            key = (profile.user_id, normalize_name(profile.name))
+            member = members_by_key.get(key)
+            if member is None:
+                member = Member(
+                    user_id=profile.user_id,
+                    name=" ".join(profile.name.strip().split()),
+                    selected_diseases=defaults,
+                )
+                db.add(member)
+                db.flush()
+                members_by_key[key] = member
+            profile.member_id = member.id
+            if not profile.selected_diseases:
+                profile.selected_diseases = defaults
+        db.commit()
+    finally:
+        db.close()
+
+
 def init_db():
     Base.metadata.create_all(bind=engine)
+    _migrate_member_columns()
+    _backfill_legacy_members()

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useMembers } from '../context/MemberContext';
 import { sendChatMessage } from '../services/api';
 import EmojiText from '../components/EmojiText';
 import { FaPaperPlane, FaTriangleExclamation, FaCircleInfo, FaArrowsRotate, FaClipboardList, FaCalendarDays, FaMagnifyingGlass, FaDumbbell, FaChartColumn, FaScaleBalanced, FaDroplet, FaDrumstickBite, FaBowlFood } from 'react-icons/fa6';
@@ -35,13 +36,13 @@ function MessageBubble({ message, isUser, bubbleRef }) {
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-4`}>
       <div
         ref={bubbleRef}
-        className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+        className={`max-w-[90%] sm:max-w-[80%] min-w-0 break-words [overflow-wrap:anywhere] rounded-2xl px-4 py-3 ${
           isUser
             ? 'bg-primary-500/20 border border-primary-500/30 text-white'
             : 'glass-light text-gray-200'
         }`}
       >
-        <div className="text-sm leading-relaxed">{renderContent(message)}</div>
+        <div className="text-sm leading-relaxed break-words [overflow-wrap:anywhere]">{renderContent(message)}</div>
       </div>
     </div>
   );
@@ -63,6 +64,7 @@ function TypingIndicator() {
 
 export default function DietChat() {
   const { user } = useAuth();
+  const { selectedMemberId } = useMembers();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -99,7 +101,7 @@ export default function DietChat() {
     setMessages((prev) => [...prev, { role: 'user', content: userMsg }]);
     setLoading(true);
     try {
-      const res = await sendChatMessage(user.id, userMsg, sessionId);
+      const res = await sendChatMessage(user.id, userMsg, sessionId, selectedMemberId);
       if (res.data.session_id) setSessionId(res.data.session_id);
       setMessages((prev) => [...prev, { role: 'assistant', content: res.data.response }]);
       if (res.data.risk_context) setRiskContext(res.data.risk_context);
@@ -129,10 +131,13 @@ export default function DietChat() {
     { icon: FaDrumstickBite, label: 'High protein foods' },
   ];
 
-  // Page exactly 100vh: main ka py-6 (3rem) minus karke, taake chat page viewport
-  // mein fit ho aur sirf andar ka messages area scroll kare (poora page na scroll ho).
+  // Chat page exactly 100dvh (main.auth-shell): navbar + safe-area ke neeche,
+  // sirf andar ka messages area scroll kare (virtual keyboard par bhi sahi).
   return (
-    <div className="pt-20 pb-4 px-4 max-w-3xl mx-auto flex flex-col h-[calc(100vh-3rem)]">
+    <div
+      className="h-full flex flex-col max-w-3xl mx-auto"
+      style={{ paddingTop: 'calc(var(--nav-h) + 0.5rem)', paddingBottom: 'calc(0.5rem + var(--safe-bottom))' }}
+    >
       <div className="animate-slide-up flex-1 flex flex-col min-h-0">
         {messages.length > 0 && (
           <div className="flex justify-end mb-3">
@@ -140,7 +145,7 @@ export default function DietChat() {
               type="button"
               onClick={startNewChat}
               aria-label="Start a new chat session"
-              className="glass-light px-3 py-2 text-xs text-gray-300 hover:text-white hover:bg-surface-100 transition-all flex items-center gap-1.5 shrink-0"
+              className="glass-light px-3 py-2 min-h-[44px] text-xs text-gray-300 hover:text-white hover:bg-surface-100 transition-all flex items-center gap-1.5 shrink-0"
             >
               <FaArrowsRotate size={13} /> New Chat
             </button>
@@ -151,19 +156,19 @@ export default function DietChat() {
         {riskContext && (
           <div className="glass-light p-3 flex items-center gap-3 mb-4">
             <FaTriangleExclamation className="text-yellow-400 shrink-0" size={16} />
-            <span className="text-xs text-gray-300">{riskContext}</span>
+            <span className="text-xs text-gray-300 break-words min-w-0">{riskContext}</span>
           </div>
         )}
 
         {/* Chat Messages */}
         <div ref={messagesContainerRef} className="flex-1 overflow-y-auto mb-4 space-y-1 min-h-0" role="log" aria-live="polite" aria-label="Chat messages">
           {messages.length === 0 && (
-            <div className="text-center py-8">
-              <div className="w-16 h-16 rounded-2xl bg-primary-500/10 flex items-center justify-center mx-auto mb-4">
-                <span className="text-primary-300"><FaBowlFood size={30} aria-hidden="true" /></span>
+            <div className="text-center py-4 sm:py-8">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-primary-500/10 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                <span className="text-primary-300"><FaBowlFood size={26} aria-hidden="true" /></span>
               </div>
               <h3 className="text-white font-semibold mb-2">Your AI Diet Advisor</h3>
-              <p className="text-sm text-gray-400 mb-6 max-w-sm mx-auto">
+              <p className="text-sm text-gray-400 mb-4 sm:mb-6 max-w-sm mx-auto">
                 I can help you with meal plans, real nutrition data, exercises, calorie calculations, and more!
               </p>
               <div className="flex flex-wrap justify-center gap-2 max-w-md mx-auto">
@@ -171,7 +176,7 @@ export default function DietChat() {
                   <button
                     key={label}
                     onClick={() => { setInput(label); }}
-                    className="glass-light px-3 py-2 text-xs text-gray-300 hover:text-white hover:bg-surface-100 transition-all inline-flex items-center gap-1.5"
+                    className="glass-light px-3 py-2 min-h-[44px] text-xs text-gray-300 hover:text-white hover:bg-surface-100 transition-all inline-flex items-center gap-1.5"
                   >
                     <Icon className="shrink-0" size={13} aria-hidden="true" />
                     {label}
@@ -217,7 +222,7 @@ export default function DietChat() {
             type="submit"
             disabled={!input.trim() || loading}
             aria-label="Send message"
-            className="btn-primary px-4 disabled:opacity-30"
+            className="btn-primary min-w-[48px] min-h-[48px] px-4 flex items-center justify-center shrink-0 disabled:opacity-30"
           >
             <FaPaperPlane size={18} />
           </button>

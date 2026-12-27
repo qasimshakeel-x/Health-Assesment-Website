@@ -75,6 +75,32 @@ class HealthProfileInput(BaseModel):
     # hai (04-DATA-MODEL §2: har key apni screening_responses row banegi).
     screening_responses: Dict[str, Dict[str, Any]] = Field(default_factory=dict)
 
+    # Multi-person (members) + disease checkboxes:
+    #   member_id        → existing person ke liye naya checkup (20 checkups max)
+    #   selected_diseases → UI checkboxes; missing/None = sab active (purane clients back-compat)
+    member_id: Optional[int] = Field(None, ge=1)
+    selected_diseases: Optional[List[str]] = None
+    # Member ka date of birth (YYYY-MM-DD) — age isi se compute/update hoti hai.
+    date_of_birth: Optional[str] = Field(None, pattern="^\\d{4}-\\d{2}-\\d{2}$")
+
+    @field_validator("selected_diseases")
+    @classmethod
+    def validate_selected_diseases(cls, v):
+        if v is None:
+            return None
+        from backend.app.quotas import allowed_selection_keys
+        allowed = allowed_selection_keys()
+        cleaned = []
+        for raw in v:
+            key = raw.strip() if isinstance(raw, str) else ""
+            if key not in allowed:
+                raise ValueError(f"Unknown disease key: '{raw}'")
+            if key not in cleaned:
+                cleaned.append(key)
+        if not cleaned:
+            raise ValueError("Select at least one disease to assess")
+        return cleaned
+
     @field_validator("screening_responses")
     @classmethod
     def validate_screening_keys(cls, v):
@@ -119,6 +145,7 @@ class ChatResponse(BaseModel):
 
 
 class SimulationInput(BaseModel):
+    member_id: Optional[int] = Field(None, ge=1)
     years: int = Field(10, ge=1, le=30)
     sleep_hours_delta: float = Field(0, ge=0, le=5)
     exercise_level_delta: int = Field(0, ge=0, le=4)

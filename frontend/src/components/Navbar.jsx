@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -21,6 +21,12 @@ export default function Navbar() {
 
   const isAuthPage = ['/login', '/register'].includes(location.pathname);
 
+  // Route badalte hi mobile menu band karo.
+  // NOTE: ye effect kisi bhi conditional return se PEHLE rehna chahiye — warna
+  // login ke baad hooks ki count badal jati hai aur React crash karta hai
+  // ("Rendered more hooks than during the previous render").
+  useEffect(() => { setOpen(false); }, [location.pathname]);
+
   if (!user || isAuthPage) return null;
 
   const links = [
@@ -35,7 +41,7 @@ export default function Navbar() {
   }
 
   const linkClass = (to) =>
-    `flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+    `flex items-center gap-2 px-3 lg:px-4 py-2 min-h-[44px] whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-200 ${
       location.pathname === to
         ? 'bg-primary-500/20 text-primary-300'
         : 'text-gray-400 hover:text-white hover:bg-white/5'
@@ -44,11 +50,14 @@ export default function Navbar() {
   const handleNav = () => setOpen(false);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-white/5">
+    <nav
+      className="fixed top-0 left-0 right-0 z-50 glass border-b border-white/5"
+      style={{ paddingTop: 'var(--safe-top)', paddingLeft: 'var(--safe-left)', paddingRight: 'var(--safe-right)' }}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between min-h-[4rem]">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 group">
+          <Link to="/" className="flex items-center gap-2 shrink-0 group">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-primary-300 flex items-center justify-center">
               <FaHeart className="text-white" size={18} />
             </div>
@@ -57,8 +66,8 @@ export default function Navbar() {
             </span>
           </Link>
 
-          {/* Desktop Nav Links */}
-          <div className="hidden md:flex items-center gap-1">
+          {/* Desktop Nav Links (lg se upar — 768-1023px tablet par hamburger) */}
+          <div className="hidden lg:flex items-center gap-1">
             {links.map((link) => (
               <Link key={link.to} to={link.to} className={linkClass(link.to)}>
                 {link.icon}
@@ -69,20 +78,20 @@ export default function Navbar() {
 
           {/* User + Logout */}
           <div className="flex items-center gap-3">
-            <span className="text-sm text-gray-400 hidden sm:block">{user.name}</span>
+            <span className="text-sm text-gray-400 hidden sm:block truncate max-w-[8rem] lg:max-w-[10rem]">{user.name}</span>
             {/* Theme toggle (dark ⇄ light / off-white) */}
             <button
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
               title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
-              className="flex items-center gap-2 text-gray-400 hover:text-primary-300 transition-colors p-2 rounded-lg hover:bg-white/5"
+              className="flex items-center justify-center text-gray-400 hover:text-primary-300 transition-colors min-w-[44px] min-h-[44px] p-2 rounded-lg hover:bg-white/5"
             >
               {theme === 'dark' ? <FaSun size={18} /> : <FaMoon size={18} />}
             </button>
             <button
               onClick={handleLogout}
               aria-label="Logout"
-              className="hidden md:flex items-center gap-2 text-gray-400 hover:text-red-400 transition-colors p-2 rounded-lg hover:bg-white/5"
+              className="hidden lg:flex items-center justify-center text-gray-400 hover:text-red-400 transition-colors min-w-[44px] min-h-[44px] p-2 rounded-lg hover:bg-white/5"
               title="Logout"
             >
               <FaRightFromBracket size={18} />
@@ -92,7 +101,7 @@ export default function Navbar() {
               onClick={() => setOpen((o) => !o)}
               aria-label="Toggle navigation menu"
               aria-expanded={open}
-              className="md:hidden text-gray-300 hover:text-white p-2 rounded-lg hover:bg-white/5"
+              className="lg:hidden flex items-center justify-center text-gray-300 hover:text-white min-w-[44px] min-h-[44px] p-2 rounded-lg hover:bg-white/5"
             >
               {open ? <FaXmark size={22} /> : <FaBars size={22} />}
             </button>
@@ -102,7 +111,7 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {open && (
-        <div className="md:hidden border-t border-white/5 bg-surface-50/95 backdrop-blur px-4 py-3 space-y-1">
+        <div className="lg:hidden border-t border-white/5 bg-surface-50/95 backdrop-blur px-4 py-3 space-y-1 max-h-[calc(100dvh-var(--nav-h))] overflow-y-auto safe-bottom">
           {links.map((link) => (
             <Link
               key={link.to}

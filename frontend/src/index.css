@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
+/* Fonts index.html ke <link> se load hote hain (preconnect + faster first paint). */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -11,6 +10,29 @@
    ki common utilities bhi neeche `.light` block mein remap hoti hain.
    ============================================================ */
 :root {
+  /* ---------- Type system ----------
+     Manrope = body/UI (clean at small sizes), Plus Jakarta Sans = display.
+     Neeche wala scale FLUID hai: har font-size clamp() se viewport ke saath
+     badhta hai, is liye 320px phone se 4K monitor tak alag media queries ki
+     zaroorat nahi. */
+  --font-body: 'Manrope', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Manrope', system-ui, -apple-system, sans-serif;
+
+  --step--2: clamp(0.6875rem, 0.67rem + 0.10vw, 0.75rem);   /* 11 → 12px  captions */
+  --step--1: clamp(0.75rem, 0.73rem + 0.14vw, 0.8125rem);   /* 12 → 13px  labels  */
+  --step-0:  clamp(0.9375rem, 0.91rem + 0.16vw, 1rem);      /* 15 → 16px  body    */
+  --step-1:  clamp(1.0625rem, 1.01rem + 0.28vw, 1.1875rem); /* 17 → 19px  card h  */
+  --step-2:  clamp(1.25rem, 1.14rem + 0.52vw, 1.5rem);      /* 20 → 24px  section */
+  --step-3:  clamp(1.5rem, 1.3rem + 1vw, 2rem);             /* 24 → 32px  page    */
+  --step-4:  clamp(1.875rem, 1.45rem + 1.9vw, 2.75rem);     /* 30 → 44px  display */
+
+  /* ---------- Shape + space ---------- */
+  --radius-card: clamp(14px, 1.3vw, 20px);
+  --radius-control: clamp(10px, 1vw, 14px);
+  --gap-card: clamp(0.75rem, 1.6vw, 1.25rem);
+  --pad-card: clamp(1rem, 2.2vw, 1.75rem);
+  --shadow-card: 0 1px 1px rgba(0, 0, 0, 0.18), 0 14px 34px -22px rgba(0, 0, 0, 0.65);
+
   --bg: #0a0f1a;
   --text: #e2e8f0;
   --text-strong: #ffffff;
@@ -68,6 +90,18 @@
   --assess-blur-hover: 40px;
   --assess-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
   --assess-shadow-hover: 0 28px 60px -12px rgba(0, 0, 0, 0.95), 0 12px 28px -8px rgba(0, 0, 0, 0.85), 0 0 34px -8px rgba(46, 125, 50, 0.45);
+
+  /* Safe-area + responsive tokens (iOS notch / Android gesture nav / PWA standalone) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --nav-h: calc(4rem + var(--safe-top));
+  --target-size: 24px;
+}
+
+@media (pointer: coarse) {
+  :root { --target-size: 44px; }
 }
 
 /* ============================================================
@@ -126,6 +160,7 @@ html.light {
   --assess-blur-hover: 40px;
   --assess-shadow: 0 6px 22px rgba(17, 24, 39, 0.07);
   --assess-shadow-hover: 0 26px 55px -12px rgba(17, 24, 39, 0.32), 0 10px 24px -8px rgba(17, 24, 39, 0.18);
+  --shadow-card: 0 1px 1px rgba(17, 24, 39, 0.04), 0 14px 30px -22px rgba(17, 24, 39, 0.35);
 }
 
 * {
@@ -136,19 +171,92 @@ html.light {
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--nav-h) + 0.75rem);
 }
 
 body {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  font-optical-sizing: auto;
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   background: var(--bg);
   color: var(--text);
-  overflow-x: hidden;
   min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  overflow-wrap: break-word;
+  overscroll-behavior-y: contain;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Media aur long text kabhi column se bahar na jayein (WCAG 1.4.10) */
+img, video, svg { max-inline-size: 100%; }
+h1, h2, h3, h4 { text-wrap: balance; letter-spacing: -0.02em; line-height: 1.15; }
+p, li { text-wrap: pretty; }
+/* Numbers (scores, %, ages) columns mein align rahein */
+.tabular { font-variant-numeric: tabular-nums; }
+:where(a, code) { overflow-wrap: anywhere; }
+
+/* Touch targets: 24px minimum (WCAG 2.5.8), 44px on touch screens (WCAG 2.5.5) */
+:where(button, select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"]), [role="button"], a, label:has(input[type="checkbox"], input[type="radio"])) {
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
+}
+:where(label:has(input[type="checkbox"], input[type="radio"])) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+:where(nav, nav ul) { flex-wrap: wrap; }
+
+/* Dynamic viewport height utility — mobile browser chrome ke saath sahi */
+.h-dvh { height: 100vh; height: 100dvh; }
+.min-h-dvh { min-height: 100vh; min-height: 100dvh; }
+
+/* Safe-area anchored UI helpers */
+.safe-top { padding-top: max(1rem, var(--safe-top)); }
+.safe-bottom { padding-bottom: max(1rem, var(--safe-bottom)); }
+.auth-y {
+  padding-top: max(1rem, var(--safe-top));
+  padding-bottom: max(1rem, var(--safe-bottom));
+}
+
+/* Single source of horizontal + vertical page padding (no double px-4).
+   Fluid: 16px phone → 32px desktop; iOS/Android safe-area wins when bigger. */
+.app-shell {
+  padding-left: max(clamp(1rem, 3vw, 2rem), var(--safe-left));
+  padding-right: max(clamp(1rem, 3vw, 2rem), var(--safe-right));
+  width: 100%;
+}
+.page-top { padding-top: calc(4.5rem + var(--safe-top)); }
+.page-bottom { padding-bottom: max(3rem, var(--safe-bottom)); }
+.auth-shell { height: 100vh; height: 100dvh; overflow: hidden; }
+
+/* Installed PWA (standalone): edge-to-edge safe areas already handled above. */
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+  .app-shell {
+    padding-left: max(1rem, var(--safe-left));
+    padding-right: max(1rem, var(--safe-right));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-slide-up { animation: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Scrollbar */
@@ -157,13 +265,17 @@ body {
 ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
 
-/* Glass morphism */
+/* Glass morphism — ek hi card system poori app mein:
+   same radius, same border, same depth. Radius aura gap fluid tokens se aate
+   hain, is liye har screen size par proportion theek rehta hai. */
 .glass {
   background: var(--glass-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--glass-border);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
 }
 
 .glass-light {
@@ -171,7 +283,65 @@ body {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--glass-light-border);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
+  min-width: 0;
+}
+
+/* Interactive card: pointer wale devices par halka lift + border highlight.
+   Touch par kuch nahi hota, is liye tap ke baad "stuck hover" nahi lagta. */
+.card-interactive { transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease; }
+@media (hover: hover) {
+  .card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-border-soft);
+  }
+}
+
+/* ---------- Type utilities (fluid) ---------- */
+.page-title {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  line-height: 1.1;
+  letter-spacing: -0.028em;
+  font-weight: 800;
+}
+.display-title {
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  font-weight: 800;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  letter-spacing: -0.022em;
+  font-weight: 700;
+}
+.card-title {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+.text-page { font-size: var(--step-0); }
+.text-small { font-size: var(--step--1); }
+.text-caption { font-size: var(--step--2); letter-spacing: 0.01em; }
+.metric-value { font-size: var(--step-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- Card grid ----------
+   Intrinsic: columns apne aap fit hoti hain (min 17rem). No fixed breakpoint
+   jumping, aur 320px par bhi ek card poora fit hota hai. */
+.card-grid {
+  display: grid;
+  gap: var(--gap-card);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+.card-grid--wide {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+}
+.card-grid--tight {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
 }
 
 /* NOTE: `to` mein transform JAAN-BOOJH kar nahi likha. Warna `forwards`
@@ -197,17 +367,29 @@ body {
    light-scoped rule ban jata tha jo primary button ke green background pe
    dark text laga deta (contrast kharab). Isliye colors explicit CSS vars se. */
 .btn-primary {
-  @apply bg-primary-500 hover:bg-primary-600 font-semibold px-6 py-3 rounded-xl transition-all duration-300 shadow-lg hover:shadow-primary-500/25;
+  @apply bg-primary-500 hover:bg-primary-600 font-semibold px-4 sm:px-6 py-3 rounded-xl transition-all duration-300 shadow-lg hover:shadow-primary-500/25;
   color: #ffffff;
 }
 
-/* Input styles */
+/* Input styles — default pl-4 (mobile-safe); icon inputs opt into --icon. */
 .input-field {
-  @apply w-full rounded-xl pr-4 py-3 placeholder-gray-500 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all duration-300;
+  @apply w-full min-w-0 rounded-xl pr-4 py-3 placeholder-gray-500 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all duration-300;
   background-color: var(--surface-50);
   border: 1px solid var(--border-subtle);
   color: var(--text-strong);
-  padding-left: 3.5rem;
+  padding-left: 1rem;
+}
+
+.input-field--icon {
+  padding-left: 3rem;
+}
+
+/* iOS zoom avoid: inputs >= 16px on touch screens */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select, textarea {
+    font-size: 16px;
+  }
 }
 
 /* Select dropdown */
@@ -232,26 +414,53 @@ select.input-field option[value=""] {
 }
 
 /* Range slider */
+/* Touch-friendly slider: track 6px, hit area 44px via padding on the control */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
   height: 6px;
+  padding: 0;
+  margin: 0;
   background: var(--range-track);
   border-radius: 3px;
   outline: none;
+  cursor: pointer;
 }
 
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: var(--range-thumb);
   cursor: pointer;
   border: 3px solid var(--range-thumb-border);
   box-shadow: 0 0 10px rgba(46, 125, 50, 0.5);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--range-thumb);
+  cursor: pointer;
+  border: 3px solid var(--range-thumb-border);
+  box-shadow: 0 0 10px rgba(46, 125, 50, 0.5);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  background: var(--range-track);
+  border-radius: 3px;
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-block: 12px;
 }
 
 /* SVG gauge track ring (Dashboard) — var() SVG presentation attribute mein
@@ -274,7 +483,46 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 .three-canvas-container canvas {
-  pointer-events: auto;
+  pointer-events: none;
+}
+
+/* ============================================================
+   DATA TABLES → mobile cards
+   Phone par 5-column table squeeze karne ke bajaye har row ek card
+   ban jati hai (label left, value right). Desktop par normal table.
+   Markup: <table class="table-cards"> + har <td data-label="...">.
+   ============================================================ */
+.table-cards { width: 100%; min-width: 34rem; }
+
+@media (max-width: 767px) {
+  .table-cards { min-width: 0; }
+  .table-cards thead { display: none; }
+  .table-cards, .table-cards tbody, .table-cards tr, .table-cards td { display: block; width: 100%; }
+  .table-cards tr {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border-faint);
+  }
+  .table-cards tr:last-child { border-bottom: 0; }
+  .table-cards td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .table-cards td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .table-cards td:empty { display: none; }
 }
 
 /* ============================================================
@@ -387,11 +635,12 @@ html.light .glass { box-shadow: 0 4px 24px rgba(17, 24, 39, 0.06); }
               -webkit-backdrop-filter 320ms ease;
 }
 
-/* Sirf un devices pe jinme asli hover hai (touch pe sticky-hover nahi). */
-@media (hover: hover) {
+/* Sirf un devices pe jinme asli hover AUR enough width hai (touch / 320px pe
+   scale se card clip ya overflow nahi hona chahiye). */
+@media (hover: hover) and (min-width: 640px) {
   .assessment-card:hover {
     z-index: 5;
-    transform: scale(1.03);
+    transform: scale(1.02);
     background-color: var(--assess-bg-hover);
     border-color: var(--assess-border-hover);
     box-shadow: var(--assess-shadow-hover), 0 0 0 1px var(--assess-border-glow), 0 0 18px -6px var(--assess-border-glow);

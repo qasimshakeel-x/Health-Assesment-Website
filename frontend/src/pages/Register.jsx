@@ -39,18 +39,18 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 pt-20">
-      <div className="w-full max-w-md animate-slide-up">
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-primary-500 to-primary-300 flex items-center justify-center mb-4 shadow-lg shadow-primary-500/25">
-            <FaHeart className="text-white" size={32} />
+    <div className="h-full overflow-y-auto flex flex-col items-center justify-start auth-y">
+      <div className="w-full max-w-md my-auto animate-slide-up">
+        <div className="text-center mb-5">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-primary-500 to-primary-300 flex items-center justify-center mb-3 shadow-lg shadow-primary-500/25">
+            <FaHeart className="text-white" size={28} />
           </div>
-          <h1 className="font-display text-3xl font-bold text-white">VitaLens</h1>
-          <p className="text-gray-400 mt-2">Start your health intelligence journey</p>
+          <h1 className="display-title text-white">VitaLens</h1>
+          <p className="text-page text-gray-400 mt-1.5">Start your health intelligence journey</p>
         </div>
 
-        <div className="glass p-8">
-          <h2 className="text-xl font-semibold text-white mb-6">Create Account</h2>
+        <div className="glass p-5 sm:p-7">
+          <h2 className="card-title text-white mb-4">Create Account</h2>
 
           {error && (
             <div id="register-error" role="alert" className="flex items-center gap-2 bg-red-500/10 border border-red-500/20 rounded-xl p-3 mb-4 text-red-400 text-sm">
@@ -59,7 +59,7 @@ export default function Register() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-3">
             <div>
               <label htmlFor="reg-name" className="block text-sm font-medium text-gray-300 mb-1.5">Full Name</label>
               <div className="relative">
@@ -69,7 +69,7 @@ export default function Register() {
                   type="text"
                   value={form.name}
                   onChange={(e) => update('name', e.target.value)}
-                  className="input-field pl-12"
+                  className="input-field input-field--icon"
                   placeholder="John Doe"
                   aria-label="Full name"
                   aria-describedby={error ? 'register-error' : undefined}
@@ -87,7 +87,7 @@ export default function Register() {
                   type="email"
                   value={form.email}
                   onChange={(e) => update('email', e.target.value)}
-                  className="input-field pl-12"
+                  className="input-field input-field--icon"
                   placeholder="you@example.com"
                   aria-label="Email"
                   aria-describedby={error ? 'register-error' : undefined}
@@ -105,7 +105,7 @@ export default function Register() {
                   type="password"
                   value={form.password}
                   onChange={(e) => update('password', e.target.value)}
-                  className="input-field pl-12"
+                  className="input-field input-field--icon"
                   placeholder="Min 8 characters"
                   aria-label="Password"
                   aria-describedby={error ? 'register-error' : undefined}
@@ -115,7 +115,7 @@ export default function Register() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
               <div>
                 <label htmlFor="reg-age" className="block text-sm font-medium text-gray-300 mb-1.5">Age (optional)</label>
                 <input
@@ -159,9 +159,9 @@ export default function Register() {
             </button>
           </form>
 
-          <p className="text-center text-gray-400 text-sm mt-6">
+          <p className="text-center text-gray-400 text-sm mt-4">
             Already have an account?{' '}
-            <Link to="/login" className="text-primary-300 hover:text-primary-200 font-medium">
+            <Link to="/login" className="inline-flex items-center min-h-[44px] text-primary-300 hover:text-primary-200 font-medium">
               Sign In
             </Link>
           </p>

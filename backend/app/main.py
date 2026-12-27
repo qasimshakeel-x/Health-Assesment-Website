@@ -82,11 +82,12 @@ async def add_security_headers(request, call_next):
     return response
 
 # Import and register routers
-from backend.app.routes import auth, predict, shap, simulate, chat, reports, admin, diseases, intake
+from backend.app.routes import auth, predict, shap, simulate, chat, reports, admin, diseases, intake, members
 
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["Auth"])
 app.include_router(admin.router, prefix="/api/v1/admin", tags=["Admin"])
 app.include_router(predict.router, prefix="/api/v1/predict", tags=["Predict"])
+app.include_router(members.router, prefix="/api/v1/members", tags=["Members"])
 app.include_router(shap.router, prefix="/api/v1/shap", tags=["SHAP"])
 app.include_router(simulate.router, prefix="/api/v1/simulate", tags=["Simulate"])
 app.include_router(chat.router, prefix="/api/v1/chat", tags=["Chat"])

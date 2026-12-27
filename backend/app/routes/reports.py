@@ -2,7 +2,8 @@
 import os
 import asyncio
 from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
+from typing import Optional
+from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Query
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from backend.app.models.database import get_db, SessionLocal, User, UserProfile, PredictionResult, ReportLog
@@ -153,22 +154,27 @@ def generate_pdf_report(report_id: int, user_profile_id: int, prediction_id: int
 def generate_report(
     user_id: int,
     background_tasks: BackgroundTasks,
+    member_id: Optional[int] = Query(None, ge=1),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Trigger async PDF generation. Returns 202 with report ID."""
-    # Get latest prediction
-    prediction = (
+    """Trigger async PDF generation for an account (or a selected name). Returns 202 with report ID."""
+    if user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="You can only generate your own reports")
+
+    query = (
         db.query(PredictionResult)
         .join(UserProfile)
         .filter(UserProfile.user_id == user_id)
-        .order_by(PredictionResult.created_at.desc())
-        .first()
     )
+    if member_id is not None:
+        query = query.filter(UserProfile.member_id == member_id)
+    prediction = query.order_by(PredictionResult.created_at.desc(), PredictionResult.id.desc()).first()
     if not prediction:
         raise HTTPException(status_code=404, detail="No prediction found")
 
-    profile = db.query(UserProfile).filter(UserProfile.user_id == user_id).order_by(UserProfile.created_at.desc()).first()
+    # Report always belongs to the exact profile that produced this prediction
+    profile = prediction.profile
 
     # Create report log entry
     report = ReportLog(user_profile_id=profile.id, status="processing")
@@ -185,18 +191,21 @@ def generate_report(
 @router.get("/{user_id}/list")
 def list_reports(
     user_id: int,
+    member_id: Optional[int] = Query(None, ge=1),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """List a user's generated reports (Reports page — newest first)."""
-    rows = (
+    """List a user's generated reports (optionally for one selected name)."""
+    if user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="You can only view your own reports")
+    query = (
         db.query(ReportLog)
         .join(UserProfile, ReportLog.user_profile_id == UserProfile.id)
         .filter(UserProfile.user_id == user_id)
-        .order_by(ReportLog.generated_at.desc())
-        .limit(50)
-        .all()
     )
+    if member_id is not None:
+        query = query.filter(UserProfile.member_id == member_id)
+    rows = query.order_by(ReportLog.generated_at.desc()).limit(50).all()
     return {
         "reports": [
             {

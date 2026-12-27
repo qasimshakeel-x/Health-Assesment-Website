@@ -1,49 +1,86 @@
-# Dependencies
-node_modules/
+# ─────────────────────────────────────────────
+# Secrets & local settings (kabhi commit na karein)
+# ─────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ─────────────────────────────────────────────
+# Python
+# ─────────────────────────────────────────────
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+
+# Virtual environments
 .venv/
 venv/
+env/
 
-# Build
-dist/
-build/
-*.egg-info/
-
-# Environment
-.env
-
-# Runtime logs, caches & scratch (never commit)
-logs/
-*.log
-*.rdb
+# ─────────────────────────────────────────────
+# Node / frontend
+# ─────────────────────────────────────────────
+node_modules/
+frontend/dist/
+.vite/
+*.tsbuildinfo
+.eslintcache
+npm-debug.log*
+yarn-error.log*
 frontend/vite*.log
 
-# ML models (large files)
+# ─────────────────────────────────────────────
+# ML: models aur raw data bade hain — regenerate karein
+# ─────────────────────────────────────────────
 ml/models/pkl/
 ml/models/*.joblib
-# training scratch logs; keep the metrics JSON, SUMMARY.md and *_shap.png evidence
+ml/data/real/
 ml/reports/_logs/
 
-# ML raw datasets (NHANES .xpt, ~26MB) — regenerate with ml/data/prepare_real.py
-ml/data/real/
-
-# Database
+# ─────────────────────────────────────────────
+# Database (local Postgres data + sqlite files)
+# ─────────────────────────────────────────────
+.pgdata/
 *.db
+*.sqlite3
+*.rdb
 
-# IDE
+# ─────────────────────────────────────────────
+# Runtime logs, caches & scratch files
+# ─────────────────────────────────────────────
+logs/
+*.log
+*.pid
+
+# ─────────────────────────────────────────────
+# Editor / IDE / tool state
+# ─────────────────────────────────────────────
 .vscode/
 .idea/
+.freebuff/
+*.swp
+*~
 
-# OS
+# ─────────────────────────────────────────────
+# OS junk
+# ─────────────────────────────────────────────
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# PDFs
+# ─────────────────────────────────────────────
+# Reports & docs (local only)
+# ─────────────────────────────────────────────
+*.docx
+*.pdf
 backend/pdfs/
-
-# Markdown docs untracked per user request (2026-10-18) - local only
 *.md
-# ...except the root README.md (user request 2026-10-19)
 !/README.md
-

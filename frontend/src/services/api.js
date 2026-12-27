@@ -57,9 +57,19 @@ export const getMe = () => api.get('/auth/me');
 export const logout = () => api.post('/auth/logout');
 
 // ─── Prediction ───
+const memberParams = (memberId) => (memberId ? { params: { member_id: memberId } } : {});
 export const submitPrediction = (data) => api.post('/predict', data);
-export const getLatestPrediction = (userId) => api.get(`/predict/${userId}/latest`);
-export const getPredictionHistory = (userId) => api.get(`/predict/${userId}/history`);
+export const getLatestPrediction = (userId, memberId) =>
+  api.get(`/predict/${userId}/latest`, memberParams(memberId));
+export const getPredictionHistory = (userId, memberId) =>
+  api.get(`/predict/${userId}/history`, memberParams(memberId));
+
+// ─── Named profiles / quotas ───
+export const getMembers = () => api.get('/members');
+export const createMember = (data) => api.post('/members', data);
+export const updateMember = (memberId, data) => api.put(`/members/${memberId}`, data);
+export const deleteMember = (memberId) => api.delete(`/members/${memberId}`);
+export const getReminders = () => api.get('/members/reminders/summary');
 
 // ─── Diseases catalog ───
 export const getDiseases = () => api.get('/diseases');
@@ -74,8 +84,8 @@ export const getShapExplanations = (predictionId) => api.get(`/shap/${prediction
 export const simulateFuture = (data) => api.post('/simulate', data);
 
 // ─── Chat ───
-export const sendChatMessage = (userId, message, sessionId) =>
-  api.post(`/chat/${userId}/message`, { message, session_id: sessionId });
+export const sendChatMessage = (userId, message, sessionId, memberId) =>
+  api.post(`/chat/${userId}/message`, { message, session_id: sessionId }, memberParams(memberId));
 
 // ─── Assessment Form Helper (intake chat) ───
 // LLM proxy: key sirf backend .env mein, browser ko sirf {reply, form_updates}
@@ -92,8 +102,10 @@ export const adminRetrainModels = () => api.post('/admin/models/retrain');
 export const adminGetActions = (limit = 100) => api.get('/admin/actions', { params: { limit } });
 
 // ─── Reports ───
-export const generateReport = (userId) => api.post(`/reports/${userId}/generate`);
+export const generateReport = (userId, memberId) =>
+  api.post(`/reports/${userId}/generate`, null, memberParams(memberId));
 export const getReportStatus = (reportId) => api.get(`/reports/${reportId}/status`);
-export const listReports = (userId) => api.get(`/reports/${userId}/list`);
+export const listReports = (userId, memberId) =>
+  api.get(`/reports/${userId}/list`, memberParams(memberId));
 export const downloadReport = (reportId) =>
   api.get(`/reports/${reportId}/download`, { responseType: 'blob' });

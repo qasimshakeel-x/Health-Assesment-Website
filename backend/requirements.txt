@@ -13,12 +13,15 @@ pydantic==2.6.1
 redis==5.0.1
 httpx==0.26.0
 reportlab==4.1.0
-shap==0.45.0
-scikit-learn==1.4.0
-xgboost==2.0.3
-imbalanced-learn==0.12.0
-pandas==2.2.0
-numpy==1.26.4
+# Pre-trained model artifacts scikit-learn 1.9.x / numpy 2.x se pickled hain —
+# purane pins (sklearn 1.4 / numpy 1.26) se pickle load startup pe fail hota tha.
+shap>=0.46
+scikit-learn==1.9.1
+xgboost>=2.1
+imbalanced-learn>=0.13
+pandas>=2.2.2
+numpy>=2.0,<3
+scipy>=1.13
 python-multipart==0.0.9
 # --- Dev / testing (07-DEV-WORKFLOW §4 — pytest + pytest-cov) ---
 pytest==8.3.4

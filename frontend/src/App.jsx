@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import { MemberProvider } from './context/MemberContext'
 import { ThemeProvider } from './context/ThemeContext'
 import Navbar from './components/Navbar'
 import ScrollBackground from './components/ScrollBackground'
@@ -40,12 +41,14 @@ function AppRoutes() {
   // Har route change pe page top se start ho (SPA scroll position persist na ho)
   useEffect(() => { window.scrollTo(0, 0) }, [location.pathname])
   const isAuthPage = ['/login', '/register'].includes(location.pathname)
+  const isChatPage = location.pathname === '/chat'
 
   return (
     <>
       <ScrollBackground />
       <Navbar />
-      <main className={`relative z-10 container mx-auto px-4 py-6 max-w-7xl${isAuthPage ? ' min-h-screen' : ''}`}>
+      {/* Safe-area horizontal padding sirf yahan; auth/chat exactly 100dvh. */}
+      <main className={`relative z-10 mx-auto max-w-7xl app-shell${(isAuthPage || isChatPage) ? ' auth-shell' : ''}`}>
         <Routes>
           <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
           <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
@@ -81,9 +84,11 @@ export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <div className="min-h-screen">
-          <AppRoutes />
-        </div>
+        <MemberProvider>
+          <div className="min-h-dvh">
+            <AppRoutes />
+          </div>
+        </MemberProvider>
       </AuthProvider>
     </ThemeProvider>
   )

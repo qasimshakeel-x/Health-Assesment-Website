@@ -23,12 +23,10 @@ def simulate_future(
     """
     user_id = current_user.get("id") if isinstance(current_user, dict) else getattr(current_user, "id", None)
 
-    profile = (
-        db.query(UserProfile)
-        .filter(UserProfile.user_id == user_id)
-        .order_by(UserProfile.created_at.desc())
-        .first()
-    )
+    query = db.query(UserProfile).filter(UserProfile.user_id == user_id)
+    if data.member_id is not None:
+        query = query.filter(UserProfile.member_id == data.member_id)
+    profile = query.order_by(UserProfile.created_at.desc(), UserProfile.id.desc()).first()
     if not profile:
         raise HTTPException(status_code=404, detail="No health profile found — submit the assessment first")
 

@@ -47,15 +47,28 @@ def test_it02_shap_rows_for_ml_diseases(assessment, db_session):
 # ── IT-03 Diet chat risk injection ───────────────────────────────────────────
 def test_it03_chat_returns_risk_aware_guidance(assessment, client):
     user = assessment["user"]
-    # "fruit" branch → diabetes risk >40 pe low-GI guidance deta hai (no 'diabetes'/'eat'
-    # keyword warna RISKS/meal branch pehle catch kar leta). LLM keys test env blank → rule-based.
+    # "fruit" branch → diabetes risk >40 pe low-GI guidance, warna general fruit guide
+    # (no 'diabetes'/'eat' keyword warna RISKS/meal branch pehle catch kar leta).
+    # LLM keys test env blank → rule-based. Expectation latest prediction se derived hoti hai
+    # taaki calibrated artifact retrain hone par test model output se na bind ho.
+    rows = assessment["body"]["disease_risk_results"]
+    diabetes_risk = next((float(r["risk_percent"]) for r in rows
+                          if r["disease_key"] == "diabetes"), 0.0)
     r = client.post(f"/api/v1/chat/{user['id']}/message",
                     json={"message": "which fruit is best for my blood sugar"},
                     headers=auth_headers(user))
     assert r.status_code == 200, r.text
     body = r.json()
-    assert "low-GI" in body["response"] or "low GI" in body["response"]
-    assert body["risk_context"]
+    assert "Fruit Guide" in body["response"]
+    if diabetes_risk > 40:
+        assert "low-GI" in body["response"] or "low GI" in body["response"]
+    else:
+        assert "Great choices" in body["response"]
+    elevated = [r for r in rows if float(r["risk_percent"]) >= 40]
+    if elevated:
+        assert "Risk Profile Active -" in body["risk_context"]
+    else:
+        assert body["risk_context"] == "Risk Profile Active"
 
 
 def test_it03b_chat_sessions_are_isolated(assessment, client):

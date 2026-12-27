@@ -284,7 +284,8 @@ export default function AssessmentAssistant({
         aria-label={open ? 'Close AI chatbot assistant' : 'Open AI chatbot assistant'}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="fixed z-50 bottom-6 right-4 sm:right-6 w-14 h-14 rounded-full bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/25 flex items-center justify-center transition-transform duration-200 hover:scale-110"
+        style={{ bottom: 'calc(1.25rem + var(--safe-bottom))', right: 'calc(1rem + var(--safe-right))' }}
+        className="fixed z-50 w-14 h-14 max-[420px]:w-12 max-[420px]:h-12 rounded-full bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/25 flex items-center justify-center transition-transform duration-200 hover:scale-110"
       >
         {!open && (
           <span className="absolute inset-0 rounded-full animate-ping bg-primary-400/25" aria-hidden="true" />
@@ -296,7 +297,12 @@ export default function AssessmentAssistant({
       <div
         role="dialog"
         aria-label="AI chatbot assistant"
-        className={`fixed z-50 bottom-24 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[360px] max-h-[70vh] glass flex flex-col overflow-hidden transition-all duration-200 origin-bottom-right ${
+        style={{
+          bottom: 'calc(5.5rem + var(--safe-bottom))',
+          right: 'calc(1rem + var(--safe-right))',
+          left: 'var(--safe-left)',
+        }}
+        className={`fixed z-50 w-[min(calc(100vw-2rem),360px)] ml-auto max-h-[min(75dvh,560px)] glass flex flex-col overflow-hidden transition-all duration-200 origin-bottom-right ${
           open ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-90 translate-y-2 pointer-events-none'
         }`}
       >
@@ -315,7 +321,7 @@ export default function AssessmentAssistant({
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close AI chatbot assistant"
-            className="ml-auto p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
+            className="ml-auto w-11 h-11 flex items-center justify-center rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
           >
             <FaXmark size={16} />
           </button>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { simulateFuture } from '../services/api';
+import { useMembers } from '../context/MemberContext';
 import { FaArrowLeft, FaArrowRight, FaPlay, FaCheck, FaSmoking } from 'react-icons/fa6';
 
 function SliderInput({ label, value, onChange, min, max, step = 1, unit = '', suffix = '' }) {
@@ -13,7 +14,7 @@ function SliderInput({ label, value, onChange, min, max, step = 1, unit = '', su
           {value}{unit}{suffix}
         </span>
       </div>
-      <div className="relative">
+      <div className="slider-row relative">
         <div className="absolute top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-primary-500/20 w-full" />
         <div
           className="absolute top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-primary-500"
@@ -43,20 +44,20 @@ function ComparisonCard({ title, current, improved, unit = '', lowerBetter = tru
   return (
     <div className="glass-light p-4">
       <p className="text-xs text-gray-500 mb-2">{title}</p>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4">
         <div>
-          <p className="text-xl font-bold text-white">{typeof current === 'number' ? current.toFixed(1) : current}{unit}</p>
+          <p className="text-lg sm:text-xl font-bold text-white">{typeof current === 'number' ? current.toFixed(1) : current}{unit}</p>
           <p className="text-xs text-gray-500">Current</p>
         </div>
         <div className="text-gray-600"><FaArrowRight size={16} aria-hidden="true" /></div>
         <div>
-          <p className={`text-xl font-bold ${isBetter ? 'text-green-400' : diff === 0 ? 'text-gray-400' : 'text-red-400'}`}>
+          <p className={`text-lg sm:text-xl font-bold ${isBetter ? 'text-green-400' : diff === 0 ? 'text-gray-400' : 'text-red-400'}`}>
             {typeof improved_ === 'number' ? improved_.toFixed(1) : improved_}{unit}
           </p>
           <p className="text-xs text-gray-500">Projected</p>
         </div>
         {diff !== 0 && (
-          <span className={`text-xs px-2 py-0.5 rounded-full ${isBetter ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'}`}>
+          <span className={`text-xs px-2 py-0.5 rounded-full sm:ml-auto ${isBetter ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'}`}>
             {diff > 0 ? '+' : ''}{typeof diff === 'number' ? diff.toFixed(1) : diff}{unit}
           </span>
         )}
@@ -72,20 +73,20 @@ function DiseaseComparisonRow({ label, current, improved }) {
   const diff = proj - base;
   const isBetter = diff < 0;
   return (
-    <div className="flex items-center justify-between py-2 border-b border-white/5 last:border-b-0">
-      <span className="text-sm text-gray-300 truncate pr-3">{label}</span>
-      <span className="flex items-center gap-2 shrink-0">
-        <span className="text-xs text-gray-500 w-11 text-right">{Math.round(base)}%</span>
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2 py-2 border-b border-white/5 last:border-b-0">
+      <span className="text-sm text-gray-300 break-words min-w-0">{label}</span>
+      <span className="flex items-center gap-1 sm:gap-2 shrink-0 self-end sm:self-auto">
+        <span className="text-xs text-gray-500 w-9 sm:w-11 text-right">{Math.round(base)}%</span>
         <span className="text-gray-600"><FaArrowRight size={12} aria-hidden="true" /></span>
         <span
-          className={`text-xs font-semibold w-11 text-right ${
+          className={`text-xs font-semibold w-9 sm:w-11 text-right ${
             diff === 0 ? 'text-gray-400' : isBetter ? 'text-green-400' : 'text-red-400'
           }`}
         >
           {Math.round(proj)}%
         </span>
         <span
-          className={`text-[10px] w-12 text-right ${
+          className={`text-[10px] w-10 sm:w-12 text-right ${
             diff === 0 ? 'text-gray-600' : isBetter ? 'text-green-500/80' : 'text-red-400/80'
           }`}
         >
@@ -97,6 +98,7 @@ function DiseaseComparisonRow({ label, current, improved }) {
 }
 
 export default function Simulator() {
+  const { selectedMemberId } = useMembers();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
@@ -118,7 +120,7 @@ export default function Simulator() {
     setError(null);
     setIsDemo(false);
     try {
-      const res = await simulateFuture(params);
+      const res = await simulateFuture({ ...params, member_id: selectedMemberId });
       setResult(res.data);
     } catch (err) {
       // Backend down → demo estimates clearly label karo; fake results real ke roop mein
@@ -147,24 +149,24 @@ export default function Simulator() {
   };
 
   return (
-    <div className="pt-20 pb-12 px-4 max-w-5xl mx-auto">
+    <div className="page-top page-bottom max-w-5xl mx-auto">
       <div className="animate-slide-up">
         <button
           onClick={() => navigate('/dashboard')}
-          className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-6"
+          className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-6 min-h-[44px]"
         >
           <FaArrowLeft size={18} /> Back to Dashboard
         </button>
 
-        <h1 className="font-display text-3xl font-bold text-white mb-2">Future Health Simulator</h1>
-        <p className="text-gray-400 mb-6">
+        <h1 className="page-title text-white mb-2">Future Health Simulator</h1>
+        <p className="text-page text-gray-400 mb-6 break-words">
           See how lifestyle changes can impact your health over the next few years
         </p>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Controls */}
-          <div className="glass p-6">
-            <h2 className="text-lg font-semibold text-white mb-5">Lifestyle Changes</h2>
+          <div className="glass p-4 sm:p-6">
+            <h2 className="card-title text-white mb-5">Lifestyle Changes</h2>
 
             <SliderInput
               label="Time Horizon"
@@ -202,7 +204,7 @@ export default function Simulator() {
                   <button
                     key={d}
                     onClick={() => update('diet_improvement', d)}
-                    className={`py-2 rounded-xl text-sm font-medium transition-all ${
+                    className={`py-3 min-h-[44px] rounded-xl text-xs sm:text-sm font-medium break-words transition-all ${
                       params.diet_improvement === d
                         ? 'bg-primary-500/20 border border-primary-500/40 text-primary-300'
                         : 'bg-surface-50 border border-white/10 text-gray-400 hover:border-primary-500/30'
@@ -248,7 +250,7 @@ export default function Simulator() {
 
           {/* Results */}
           <div className="glass p-6">
-            <h2 className="text-lg font-semibold text-white mb-5">Projected Results</h2>
+            <h2 className="card-title text-white mb-5">Projected Results</h2>
 
             {error && (
               <div role="alert" className="mb-4 p-3 rounded-xl bg-yellow-500/10 border border-yellow-500/30 text-yellow-300 text-sm">

@@ -21,15 +21,15 @@ const FEATURE_LABELS = {
 const featureLabel = (name) => FEATURE_LABELS[name] || name;
 
 function ShapBar({ feature, shapValue, direction }) {
-  const width = Math.min(Math.abs(shapValue) * 100, 100);
+  const width = Math.max(0, Math.min(Math.abs(shapValue) * 100, 100));
   const color = direction === 'increases_risk' ? '#F44336' : '#66BB6A';
   const bgColor = direction === 'increases_risk' ? 'rgba(244,67,54,0.1)' : 'rgba(102,187,106,0.1)';
 
   return (
     <div className="mb-3">
-      <div className="flex justify-between items-center mb-1">
-        <span className="text-sm text-gray-300">{featureLabel(feature)}</span>
-        <span className="text-xs font-mono" style={{ color }}>
+      <div className="flex justify-between items-center gap-2 mb-1">
+        <span className="text-sm text-gray-300 min-w-0 break-words">{featureLabel(feature)}</span>
+        <span className="text-xs font-mono shrink-0" style={{ color }}>
           {shapValue > 0 ? '+' : ''}{shapValue.toFixed(4)}
         </span>
       </div>
@@ -83,7 +83,7 @@ export default function SHAPDashboard() {
 
   if (loading) {
     return (
-      <div className="pt-24 flex items-center justify-center min-h-screen">
+      <div className="page-top flex items-center justify-center min-h-dvh">
         <div className="w-12 h-12 border-3 border-primary-500/30 border-t-primary-500 rounded-full animate-spin" />
       </div>
     );
@@ -91,7 +91,7 @@ export default function SHAPDashboard() {
 
   if (error) {
     return (
-      <div className="pt-24 text-center min-h-screen px-4">
+      <div className="page-top text-center min-h-dvh">
         <p className="text-red-400">{error}</p>
         <button onClick={() => navigate('/dashboard')} className="btn-primary mt-4">Back to Dashboard</button>
       </div>
@@ -106,17 +106,17 @@ export default function SHAPDashboard() {
   const diseaseLabel = (key) => diseaseLabels[key] || (key ? key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'All Diseases');
 
   return (
-    <div className="pt-20 pb-12 px-4 max-w-4xl mx-auto">
+    <div className="page-top page-bottom max-w-4xl mx-auto">
       <div className="animate-slide-up">
         <button
           onClick={() => navigate('/dashboard')}
-          className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-6"
+          className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-6 min-h-[44px]"
         >
           <FaArrowLeft size={18} /> Back to Dashboard
         </button>
 
-        <h1 className="font-display text-3xl font-bold text-white mb-2">SHAP Explainability</h1>
-        <p className="text-gray-400 mb-6">
+        <h1 className="page-title text-white mb-2">SHAP Explainability</h1>
+        <p className="text-page text-gray-400 mb-6 break-words">
           Understanding what drives your health risk predictions
         </p>
 

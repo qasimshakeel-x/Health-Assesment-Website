@@ -4,7 +4,7 @@ import re
 import uuid
 import random
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy.orm import Session
 from backend.app.models.database import get_db, User, PredictionResult, UserProfile
 from backend.app.schemas.user import ChatMessage, ChatResponse
@@ -1054,21 +1054,25 @@ async def send_message(
     response: Response,
     user_id: int,
     data: ChatMessage,
+    member_id: Optional[int] = Query(None, ge=1),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Send a message to the diet chatbot."""
-    prediction = (
+    """Send a message to the diet chatbot (optionally scoped to a selected name)."""
+    if user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="You can only chat about your own health data")
+    query = (
         db.query(PredictionResult)
         .join(UserProfile)
         .filter(UserProfile.user_id == user_id)
-        .order_by(PredictionResult.created_at.desc())
-        .first()
     )
+    if member_id is not None:
+        query = query.filter(UserProfile.member_id == member_id)
+    prediction = query.order_by(PredictionResult.created_at.desc(), PredictionResult.id.desc()).first()
     if not prediction:
         raise HTTPException(status_code=404, detail="No prediction found. Complete a health assessment first.")
 
-    profile = db.query(UserProfile).filter(UserProfile.user_id == user_id).order_by(UserProfile.created_at.desc()).first()
+    profile = prediction.profile
 
     # S15: STATELESS chat — DB mein kuch SAVE NAHI hota (user: "chat DB mein na ho, session-based,
     # refresh pe fresh"). Client apne current page ke pichhle messages `history` mein bhejta hai →

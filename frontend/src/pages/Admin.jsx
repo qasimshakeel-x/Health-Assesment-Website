@@ -102,12 +102,12 @@ export default function Admin() {
   };
 
   return (
-    <div className="pt-20 pb-12 px-4 max-w-6xl mx-auto">
+    <div className="page-top page-bottom max-w-6xl mx-auto">
       <div className="animate-slide-up">
-        <h1 className="font-display text-3xl font-bold text-white mb-2 flex items-center gap-3">
-          <FaShieldHalved className="text-primary-300" /> Admin
+        <h1 className="page-title text-white mb-2 flex items-center gap-3">
+          <FaShieldHalved className="text-primary-300 shrink-0" /> Admin
         </h1>
-        <p className="text-gray-400 mb-6">
+        <p className="text-page text-gray-400 mb-6 break-words">
           {isAdmin ? 'Manage users, models and audit actions' : 'Read-only overview (manager)'}
         </p>
 
@@ -120,7 +120,7 @@ export default function Admin() {
 
         {/* Stats */}
         {stats && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          <div className="card-grid card-grid--tight mb-6">
             {[
               ['Total', stats.total], ['Admins', stats.admin],
               ['Managers', stats.manager], ['Users', stats.user],
@@ -134,10 +134,10 @@ export default function Admin() {
         )}
 
         {/* Tabs */}
-        <div className="flex items-center gap-2 mb-6">
+        <div className="flex flex-wrap items-center gap-2 mb-6">
           <button
             onClick={() => setTab('users')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium ${
+            className={`flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-lg text-sm font-medium ${
               tab === 'users' ? 'bg-primary-500/20 text-primary-300' : 'text-gray-400 hover:text-white'
             }`}
           >
@@ -145,7 +145,7 @@ export default function Admin() {
           </button>
           <button
             onClick={() => setTab('actions')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium ${
+            className={`flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-lg text-sm font-medium ${
               tab === 'actions' ? 'bg-primary-500/20 text-primary-300' : 'text-gray-400 hover:text-white'
             }`}
           >
@@ -154,7 +154,7 @@ export default function Admin() {
           {isAdmin && (
             <button
               onClick={handleRetrain}
-              className="ml-auto flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500/20"
+              className="sm:ml-auto flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-lg text-sm font-medium bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500/20"
             >
               <FaArrowsRotate size={16} /> Retrain Models
             </button>
@@ -168,7 +168,7 @@ export default function Admin() {
         ) : tab === 'users' ? (
           <>
             {isAdmin && (
-              <form onSubmit={handleCreate} className="glass p-4 mb-6 grid grid-cols-1 md:grid-cols-5 gap-3">
+              <form onSubmit={handleCreate} className="glass p-4 mb-6 grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-5 gap-3">
                 <input
                   className="input-field"
                   placeholder="Name"
@@ -204,14 +204,14 @@ export default function Admin() {
                 >
                   {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
                 </select>
-                <button type="submit" className="btn-primary flex items-center justify-center gap-2">
+                <button type="submit" className="btn-primary flex items-center justify-center gap-2 xs:col-span-2 lg:col-span-1">
                   <FaUserPlus size={16} /> Create
                 </button>
               </form>
             )}
 
             <div className="glass overflow-hidden overflow-x-auto">
-              <table className="w-full text-sm min-w-[560px]">
+              <table className="table-cards text-sm">
                 <thead>
                   <tr className="text-left text-gray-400 border-b border-white/5">
                     <th className="px-4 py-3 font-medium">Name</th>
@@ -223,12 +223,12 @@ export default function Admin() {
                 <tbody>
                   {users.map((u) => (
                     <tr key={u.id} className="border-b border-white/5 last:border-0">
-                      <td className="px-4 py-3 text-white">{u.name}</td>
-                      <td className="px-4 py-3 text-gray-400">{u.email}</td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 text-white" data-label="Name">{u.name}</td>
+                      <td className="px-4 py-3 text-gray-400 break-all" data-label="Email">{u.email}</td>
+                      <td className="px-4 py-3" data-label="Role">
                         {isAdmin && u.id !== user.id ? (
                           <select
-                            className="input-field py-1"
+                            className="input-field py-2"
                             aria-label={`Role for ${u.name}`}
                             value={u.role}
                             onChange={(e) => handleRole(u.id, e.target.value)}
@@ -240,12 +240,12 @@ export default function Admin() {
                         )}
                       </td>
                       {isAdmin && (
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-4 py-3 text-right" data-label="Actions">
                           <button
                             onClick={() => handleDelete(u.id, u.name)}
                             disabled={u.id === user.id}
                             aria-label={`Delete ${u.name}`}
-                            className="text-gray-400 hover:text-red-400 disabled:text-gray-700 disabled:cursor-not-allowed"
+                            className="text-gray-400 hover:text-red-400 disabled:text-gray-700 disabled:cursor-not-allowed p-2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center"
                           >
                             <FaTrash size={16} />
                           </button>
@@ -262,7 +262,7 @@ export default function Admin() {
             {actions.length === 0 ? (
               <div className="p-8 text-center text-gray-400">No admin actions recorded yet.</div>
             ) : (
-              <table className="w-full text-sm min-w-[560px]">
+              <table className="table-cards text-sm">
                 <thead>
                   <tr className="text-left text-gray-400 border-b border-white/5">
                     <th className="px-4 py-3 font-medium">When</th>
@@ -275,13 +275,13 @@ export default function Admin() {
                 <tbody>
                   {actions.map((a) => (
                     <tr key={a.id} className="border-b border-white/5 last:border-0">
-                      <td className="px-4 py-3 text-gray-400 whitespace-nowrap">
+                      <td className="px-4 py-3 text-gray-400 whitespace-nowrap" data-label="When">
                         {a.created_at ? new Date(a.created_at).toLocaleString() : '—'}
                       </td>
-                      <td className="px-4 py-3 text-gray-300">{a.admin_email || a.admin_id || '—'}</td>
-                      <td className="px-4 py-3 text-primary-300">{a.action}</td>
-                      <td className="px-4 py-3 text-gray-400">{a.target || '—'}</td>
-                      <td className="px-4 py-3 text-gray-500">{a.details || '—'}</td>
+                      <td className="px-4 py-3 text-gray-300 break-all" data-label="Admin">{a.admin_email || a.admin_id || '—'}</td>
+                      <td className="px-4 py-3 text-primary-300 break-words" data-label="Action">{a.action}</td>
+                      <td className="px-4 py-3 text-gray-400 break-words" data-label="Target">{a.target || '—'}</td>
+                      <td className="px-4 py-3 text-gray-500 break-words" data-label="Details">{a.details || '—'}</td>
                     </tr>
                   ))}
                 </tbody>

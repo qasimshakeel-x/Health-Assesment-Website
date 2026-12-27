@@ -31,20 +31,20 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 pt-20">
-      <div className="w-full max-w-md animate-slide-up">
+    <div className="h-full overflow-y-auto flex flex-col items-center justify-start auth-y">
+      <div className="w-full max-w-md my-auto animate-slide-up">
         {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-primary-500 to-primary-300 flex items-center justify-center mb-4 shadow-lg shadow-primary-500/25">
-            <FaHeart className="text-white" size={32} />
+        <div className="text-center mb-5">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-primary-500 to-primary-300 flex items-center justify-center mb-3 shadow-lg shadow-primary-500/25">
+            <FaHeart className="text-white" size={28} />
           </div>
-          <h1 className="font-display text-3xl font-bold text-white">VitaLens</h1>
-          <p className="text-gray-400 mt-2">AI & ML Health Intelligence Platform</p>
+          <h1 className="display-title text-white">VitaLens</h1>
+          <p className="text-page text-gray-400 mt-1.5">AI & ML Health Intelligence Platform</p>
         </div>
 
         {/* Form Card */}
-        <div className="glass p-8">
-          <h2 className="text-xl font-semibold text-white mb-6">Sign In</h2>
+        <div className="glass p-5 sm:p-7">
+          <h2 className="card-title text-white mb-4">Sign In</h2>
 
           {error && (
             <div id="login-error" role="alert" className="flex items-center gap-2 bg-red-500/10 border border-red-500/20 rounded-xl p-3 mb-4 text-red-400 text-sm">
@@ -53,7 +53,7 @@ export default function Login() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="login-email" className="block text-sm font-medium text-gray-300 mb-1.5">Email</label>
               <div className="relative">
@@ -63,7 +63,7 @@ export default function Login() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="input-field pl-12"
+                  className="input-field input-field--icon"
                   placeholder="you@example.com"
                   aria-label="Email"
                   aria-describedby={error ? 'login-error' : undefined}
@@ -81,7 +81,7 @@ export default function Login() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="input-field pl-12"
+                  className="input-field input-field--icon"
                   placeholder="••••••••"
                   aria-label="Password"
                   aria-describedby={error ? 'login-error' : undefined}
@@ -104,9 +104,9 @@ export default function Login() {
             </button>
           </form>
 
-          <p className="text-center text-gray-400 text-sm mt-6">
+          <p className="text-center text-gray-400 text-sm mt-4">
             Don't have an account?{' '}
-            <Link to="/register" className="text-primary-300 hover:text-primary-200 font-medium">
+            <Link to="/register" className="inline-flex items-center min-h-[44px] text-primary-300 hover:text-primary-200 font-medium">
               Sign Up
             </Link>
           </p>
