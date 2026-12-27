@@ -114,8 +114,9 @@ pip install -r ml/requirements.txt
 python -m ml.train             # trains + writes metrics to ml/reports/
 ```
 
-> Trained artifacts (`*.joblib`, `ml/models/pkl/`) and raw datasets are **gitignored** —
-> regenerate them locally.
+> Trained artifacts (`ml/models/*.joblib`, `ml/models/pkl/`) and the prepared training
+> data (`ml/data/real/*.csv`) are **in the repo** — a fresh clone runs without training.
+> Raw downloads (`ml/data/real/raw/`, ~880 MB) are gitignored; see `ml/data/README.md`.
 
 ---
 
