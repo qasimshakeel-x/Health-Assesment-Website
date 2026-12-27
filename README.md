@@ -40,25 +40,48 @@ advice through a chatbot.
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Python **3.12+**
-- Node.js **18+**
-- PostgreSQL **16** and Redis **7** (or Docker)
+- Python **3.12+** — https://www.python.org/downloads/ (tick "Add python.exe to PATH")
+- Node.js **18+** — https://nodejs.org/
+- Nothing else. PostgreSQL comes with the app through the `pgserver` package.
+  Docker and Redis are **not** needed.
 
-### 1. Clone & configure
+### 1. Clone
 ```bash
 git clone https://github.com/qasimshakeel-x/Health-Assesment-Website.git
 cd Health-Assesment-Website
-cp .env.example .env      # then fill in your keys
 ```
 
-### 2. Run with Docker (easiest)
+### 2. Windows: one command (easiest)
+```bat
+run.bat
+```
+`run.bat` does everything on a new machine:
+
+- creates the Python venv and installs packages
+- creates `.env` with a random `JWT_SECRET`
+- runs `npm install`
+- starts local PostgreSQL and creates the database
+- loads the trained ML models (already in the repo — no training)
+- starts backend and frontend, then opens http://localhost:3000
+
+Logins: `admin@longevity.com` / `Admin@123` — `manager@longevity.com` / `Manager@123`
+
+```bat
+run.bat stop      REM stop everything
+run.bat status    REM show what is running
+run.bat retrain   REM train the ML models again
+```
+
+Step-by-step guide for a new device: [`setup-guide.txt`](setup-guide.txt)
+
+### 3. Docker (any OS)
 ```bash
 docker compose up --build
 ```
 - Backend → http://localhost:8000
 - Frontend → http://localhost:3000
 
-### 3. Run manually (dev)
+### 4. Run manually (dev)
 
 **Backend**
 ```bash
@@ -87,9 +110,9 @@ psql "$DATABASE_URL" -f db/schema.sql
 
 | Variable | Required | Description |
 |---|---|---|
-| `DATABASE_URL` | ✅ | PostgreSQL connection string |
-| `REDIS_HOST` / `REDIS_PORT` | ✅ | Redis connection |
-| `JWT_SECRET` | ✅ | **Change in production** — token signing secret |
+| `DATABASE_URL` | ⬜ | PostgreSQL connection string. `run.bat` sets it for you |
+| `REDIS_HOST` / `REDIS_PORT` | ⬜ | Not used by the app. Rate limiting works in memory |
+| `JWT_SECRET` | ✅ | Token signing secret. `run.bat` generates a random one |
 | `GROQ_API_KEY` | ⬜ | Groq LLM key for the diet chatbot (recommended, free) |
 | `GROQ_MODEL` | ⬜ | Default `openai/gpt-oss-120b` |
 | `APININJAS_KEY` | ⬜ | Nutrition/exercise lookup (free tier is limited) |
